@@ -896,7 +896,7 @@ class SwathMeasurement(_ImageMeasurementBase):
             ret = swath.mean(axis = 1).filled(numpy.nan)
         else:
             ret = [swath.mean(axis = None)]
-        if numpy.sometrue(numpy.isnan(ret)):
+        if numpy.any(numpy.isnan(ret)):
             warn_tools.warn("One portion of the swath for contour %s on image %s was entirely outside of the image region; these values will be reported as 'nan'."%(contour.simple_name(), image_name))
         return list(ret)
 
@@ -968,7 +968,7 @@ class AxisSwathMeasurement(_ImageMeasurementBase):
             ret = swath.mean(axis = 1).filled(numpy.nan)
         else:
             ret = [swath.mean(axis = None)]
-        if numpy.sometrue(numpy.isnan(ret)):
+        if numpy.any(numpy.isnan(ret)):
             warn_tools.warn("One portion of the swath for contour %s on image %s was entirely outside of the image region; these values will be reported as 'nan'."%(contour.simple_name(), image_name))
         return list(ret)
 

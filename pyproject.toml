@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "celltool"
+version = "2.1"
+description = "Tools for the shape analysis of cells and other objects in images"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "GPL-2.0-only"
+license-files = ["LICENSE"]
+authors = [{name = "Zachary Pincus"}]
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Topic :: Scientific/Engineering :: Image Processing",
+]
+dependencies = [
+    "numpy",
+    "scipy",
+    "scikit-image",
+    # image file IO; scikit-image already requires both, so these are free
+    "imageio",
+    "tifffile",
+]
+
+[project.scripts]
+celltool = "celltool.command_line.celltool_driver:console_main"
+
+[tool.setuptools.packages.find]
+include = ["celltool*"]

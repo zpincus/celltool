@@ -54,7 +54,16 @@ def print_help(name, short = True):
         print('    '+command_parser.description.split('\n')[0])
     parser.exit(2)
 
-if __name__ == '__main__':
-    import sys
+def console_main():
+    """Entry point for the 'celltool' console script.
+
+    main() takes the program name and argument list explicitly, so that commands
+    can report themselves as e.g. "celltool extract_contours"; this wrapper
+    supplies them from sys.argv for the benefit of the packaging machinery,
+    which requires an entry point that takes no arguments.
+    """
     import os
     main(os.path.basename(sys.argv[0]), sys.argv[1:])
+
+if __name__ == '__main__':
+    console_main()
