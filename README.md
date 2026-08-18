@@ -22,32 +22,45 @@ Celltool comprises the following functionality:
 
 6.  High-quality plotting. Celltool can produce SVG files (easily editable in Adobe Illustrator and the free Inkscape software, amongst others) showing contour shapes, the shape modes from a shape model, and plotting actual shapes against their measured position along those shape modes (or along any arbitrary numerical measure).
 
-7.  Shape-based image manipulation. CellTool can also extract, align, and mask out regions of other images based on the shape of the polygonal contours. **Note:** this functionality (some variants of the `extract_images` command, as well as `add_image_landmarks`) never made the transition from Python 2 to Python 3, due to the need for a simple polygon rasterizer. It's an easy enough fix to use the one from `skimage` but I haven't added that back yet.
+7.  Shape-based image manipulation. CellTool can also extract, align, and mask out regions of other images based on the shape of the polygonal contours.
 
 
 Last, note that celltool is a command-line program, with no "graphic user interface". This is, as they say, a feature, not a bug: because these analysis steps are often performed repetitively different data-sets, celltool is written for a text-mode interface, which makes it easy to script and automate. In addition, lists of text commands can be saved to provide a specific record of the analysis performed.
 
 ## Installation
 
-The simplest thing is to install the [Anaconda Python distribution](https://www.anaconda.com/distribution/).
-This is a collection of many useful scientific python tools, and it provides a reproducible baseline environment that's totally isolated from the computer's python (if it came with one). So if something goes wrong you can just delete the anaconda folder and start again. Obtain the latest Python 3 version, using the graphical or command-line installer depending on your comfort level with the terminal.
+Celltool needs Python 3.10 or newer. These instructions are tested against Python 3.12.
 
-An Anaconda [install guide](https://docs.anaconda.com/anaconda/install/) is available, but at simplest really all you need to do is download the graphical installer and double-click.
+The recommended way to get a python is [Miniforge](https://github.com/conda-forge/miniforge), a minimal conda installer that pulls packages from the community-run [conda-forge](https://conda-forge.org/) channel. It plays the same role as the Anaconda distribution these instructions used to recommend, but it is far smaller, it is free of Anaconda's commercial licensing terms, and it keeps everything isolated from whatever python your computer may have shipped with — if something goes wrong you can delete the miniforge folder and start over.
 
-Then open a terminal window. You should see `(base)` at the beginning of the prompt, which is an indication that you're in the Anaconda base environment. This means you will be using the Anaconda python tools when you type "python" or "pip" or whatnot. (To go back to the system python, type `conda deactivate`.)
+Download the installer for your platform from the [Miniforge releases page](https://github.com/conda-forge/miniforge#miniforge3) and run it. On Windows that's a graphical installer you can double-click; on macOS and Linux it's a shell script you run with `bash Miniforge3-....sh`.
 
-Advanced use: if you want to have a separate conda environment for celltool, then run the following to install the basic dependencies:
+Then open a terminal window (on Windows, use the "Miniforge Prompt" that the installer adds to the Start menu). You should see `(base)` at the start of the prompt, meaning you are in miniforge's base environment.
 
-    conda create -n celltool python numpy scipy scikit-image
+Now make a dedicated environment for celltool and activate it:
+
+    conda create -n celltool python=3.12
     conda activate celltool
 
-From there (either in the `base` or `celltool` environment if you prefer the latter), just run:
+Keeping celltool in its own environment rather than in `base` means that installing or upgrading it can never disturb anything else you use python for. You will need to run `conda activate celltool` in each new terminal window before using celltool.
 
-    pip install git+https://github.com/zpincus/freeimage-py git+https://github.com/zpincus/celltool
+With the environment active, install celltool itself:
 
-(all one line), which will install Celltool and its dependency, Freeimage.
+    pip install git+https://github.com/zpincus/celltool
 
-Freeimage requires compilers, so you may be prompted to install them by your operating system, or may need to do so manually. If install works without error (it'll take a few minutes to compile), then close and reopen the terminal window, and try typing `celltool -h` into the terminal to make sure you've got it working. Also, type `where celltool` and make sure that you're running it from the Anaconda directory. (On a Mac, this should show something like `/Users/[your username]/opt/anaconda/bin/celltool`.)
+This pulls in celltool's dependencies (numpy, scipy, scikit-image, imageio and tifffile) automatically. All of them are pure python or ship as pre-built wheels, so nothing is compiled during the install and you do not need a compiler toolchain.
+
+To check that it worked, type `celltool -h`, which should print the list of available commands. You can also confirm you're running the right copy with `where celltool` on Windows or `which celltool` on macOS and Linux — the path it prints should be inside your miniforge `envs/celltool` directory.
+
+To upgrade later, re-run the `pip install` command with `--force-reinstall --no-deps` appended.
+
+### Installing without conda
+
+If you already have a Python 3.10+ interpreter you're happy with, you can skip conda entirely and use a plain virtual environment:
+
+    python -m venv celltool-env
+    source celltool-env/bin/activate     # on Windows: celltool-env\Scripts\activate
+    pip install git+https://github.com/zpincus/celltool
 
 ## Tutorial
 
