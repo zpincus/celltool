@@ -204,20 +204,24 @@ def get_binary_mask(contour, size, domain = None):
 
     The returned binary mask is 0 outside the contour and 1 inside.
     """
-    raise NotImplementedError() # TODO: compute with AGG
+    from skimage import draw
+    size = numpy.asarray(size, dtype = int)
     if domain is None:
         # make a domain of the given size centered on the contour
-        domain = numpy.array([[0, 0,], [size[0], size[1]]])
+        domain = numpy.array([[0, 0,], [size[0], size[1]]], dtype = float)
         center = numpy.array(size, dtype = float) / 2
         domain += contour.bounds_center() - center
     else:
-        domain = numpy.asarray(domain)
-    mask = closest_point_transform.mask_2d(contour.points, domain = domain.ravel(), samples = size)
-    if contour.signed_area() > 0:
-        # inside values are 0 and outside values are 1. Must reverse this.
-        return 1 - mask
-    else:
-        return mask
+        # accept the domain either as (x_min, y_min, x_max, y_max) or as the
+        # equivalent pair of corner points
+        domain = numpy.asarray(domain, dtype = float).reshape((2, 2))
+    # scale the contour points from their spatial domain onto the pixel grid
+    points = (contour.points - domain[0]) * (size / (domain[1] - domain[0]))
+    # polygon2mask indexes the polygon in the same axis order as the shape it is
+    # given, which for celltool is (x, y). It fills by the even-odd rule, so
+    # unlike the closest-point transform this replaced, it is indifferent to
+    # whether the contour is wound clockwise or counter-clockwise.
+    return draw.polygon2mask(tuple(size), points).astype(numpy.uint8)
 
 
 def transform_image_to_contour(contour, image_array, size = None, mask = False):
