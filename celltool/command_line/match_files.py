@@ -5,9 +5,9 @@
 # it under the terms of version 2 of the GNU General Public License as
 # published by the Free Software Foundation.
 import re
-import freeimage
 
 from celltool.contour import contour_class
+from celltool.utility import image
 from celltool.utility import terminal_tools
 from celltool.utility import warn_tools
 from celltool.utility import path
@@ -68,15 +68,11 @@ def _get_contours_and_images(filenames, show_progress = True):
         filename = path.path(filename)
         if not filename.exists():
             raise ValueError('File "%s" does not exist.'%filename)
-        try:
-            freeimage.read_metadata(filename)
+        if image.is_image_file(filename):
             image_names.append(filename)
-        except ValueError as e:
-            # print e
-            # print Image.ID
+        else:
             try:
                 contours.append(contour_class.from_file(filename))
             except IOError as e:
-                # print e
                 raise ValueError('Could not open file "%s" as an image or a contour.'%filename)
     return contours, image_names
